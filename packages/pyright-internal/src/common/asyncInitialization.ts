@@ -14,6 +14,6 @@ export async function initializeDependencies() {
 
     if (process.env.NODE_ENV === 'production') {
         // eslint-disable-next-line @typescript-eslint/no-var-requires
-        require('source-map-support').install();
+        // require('source-map-support').install();
     }
 }
