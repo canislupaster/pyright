@@ -1,8 +1,9 @@
 {
-    "extends": "../../tsconfig.json",
+    "extends": "../../../tsconfig.loose.json",
     "compilerOptions": {
-        "outDir": "./out",
-        "rootDir": "../..",
+        "lib": ["ESNext", "DOM"],
+        "types": ["node"],
+        "experimentalDecorators": true,
         "paths": {
         },
         "typeRoots": ["./node_modules/@types", "./typings"]
@@ -14,6 +15,7 @@
         "package.json", "typings/promise.d.ts",
     ],
     "exclude": [
+        "src/tests/**/*",
         "node_modules",
         "dist",
         "out",

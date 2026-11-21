@@ -75,6 +75,9 @@ export const enum SymbolFlags {
 
     // Indicates that the symbol is a KW_ONLY separator in a dataclass.
     DataClassKeywordOnly = 1 << 14,
+
+    // MY GLOBALS. MINEEE
+    NoShadow = 1 << 15,
 }
 
 let nextSymbolId = 1;
@@ -161,6 +164,14 @@ export class Symbol {
 
     isInstanceMember() {
         return !!(this._flags & SymbolFlags.InstanceMember);
+    }
+
+    setNoShadow() {
+        this._flags |= SymbolFlags.NoShadow;
+    }
+
+    noShadow() {
+        return !!(this._flags & SymbolFlags.NoShadow);
     }
 
     setIsSlotsMember() {

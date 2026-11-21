@@ -133,8 +133,8 @@ export class WorkspaceFactory implements IWorkspaceFactory {
             params.workspaceFolders.forEach((folder) => {
                 this._add(Uri.parse(folder.uri, this._serviceProvider), folder.name, [WellKnownWorkspaceKinds.Regular]);
             });
-        } else if (params.rootPath) {
-            this._add(Uri.file(params.rootPath, this._serviceProvider), '', [WellKnownWorkspaceKinds.Regular]);
+        } else if (params.rootUri) {
+            this._add(Uri.file(params.rootUri, this._serviceProvider), '', [WellKnownWorkspaceKinds.Regular]);
         }
     }
 

@@ -49,8 +49,7 @@ import { isDefined, isString } from '../common/core';
 import { Diagnostic as AnalyzerDiagnostic } from '../common/diagnostic';
 import { resolvePathStringWithEnvVariables, resolvePathWithEnvVariables } from '../common/envVarUtils';
 import { ReadOnlyFileSystem } from '../common/fileSystem';
-import { FullAccessHost } from '../common/fullAccessHost';
-import { Host } from '../common/host';
+import { Host, NoAccessHost } from '../common/host';
 import { ServerOptions, ServerSettings } from '../common/languageServerInterface';
 import { ProgressReporter } from '../common/progressReporter';
 import { ServiceProvider } from '../common/serviceProvider';
@@ -266,7 +265,7 @@ export class TypeServer extends LanguageServerBase {
     }
 
     protected override createHost(): Host {
-        return new FullAccessHost(this.serverOptions.serviceProvider);
+        return new NoAccessHost();
     }
 
     protected override createImportResolver(

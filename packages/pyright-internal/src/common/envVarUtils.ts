@@ -6,7 +6,7 @@
  * Utils functions that handles environment variables.
  */
 
-import * as os from 'os';
+// import * as os from 'os';
 
 import { Workspace, WorkspaceFolder } from '../workspaceFactory';
 import { Uri } from './uri/uri';
@@ -122,9 +122,9 @@ export function expandPathVariables(path: string, rootPath: Uri, workspaces: Wor
     if (process.env.VIRTUAL_ENV !== undefined) {
         replace(/\$\{env:VIRTUAL_ENV\}/g, process.env.VIRTUAL_ENV || '');
     }
-    if (os.homedir) {
-        replace(/(?:^|\/)~(?=\/)/g, os.homedir() || process.env.HOME || process.env.USERPROFILE || '~');
-    }
+    // if (os.homedir) {
+    //     replace(/(?:^|\/)~(?=\/)/g, os.homedir() || process.env.HOME || process.env.USERPROFILE || '~');
+    // }
 
     return path;
 }

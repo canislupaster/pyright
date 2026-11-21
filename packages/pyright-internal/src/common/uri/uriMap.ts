@@ -8,7 +8,7 @@
 
 import { Uri } from './uri';
 
-export class UriMap<T> implements Map<Uri, T> {
+export class UriMap<T> implements Iterable<[Uri, T]> {
     private _keys = new Map<string, Uri>();
     private _values = new Map<string, T>();
 
@@ -22,15 +22,15 @@ export class UriMap<T> implements Map<Uri, T> {
         this._keys.clear();
         this._values.clear();
     }
-    forEach(callbackfn: (value: T, key: Uri, map: Map<Uri, T>) => void, thisArg?: any): void {
+    forEach(callbackfn: (value: T, key: Uri, map: UriMap<T>) => void, thisArg?: any): void {
         this._keys.forEach((v, k) => {
             callbackfn(this._values.get(k)!, v, this);
         });
     }
-    values(): MapIterator<T> {
+    values(): IterableIterator<T> {
         return this._values.values();
     }
-    [Symbol.iterator](): MapIterator<[Uri, T]> {
+    [Symbol.iterator](): IterableIterator<[Uri, T]> {
         return this.entries();
     }
     get(key: Uri | undefined): T | undefined {
@@ -54,12 +54,12 @@ export class UriMap<T> implements Map<Uri, T> {
         return this._values.delete(key.key);
     }
 
-    entries(): MapIterator<[Uri, T]> {
+    entries(): IterableIterator<[Uri, T]> {
         const keys = this._keys.entries();
         const values = this._values.entries();
 
-        return new (class implements MapIterator<[Uri, T]> {
-            [Symbol.iterator](): MapIterator<[Uri, T]> {
+        return new (class implements IterableIterator<[Uri, T]> {
+            [Symbol.iterator](): IterableIterator<[Uri, T]> {
                 return this;
             }
             [Symbol.dispose](): void {}
@@ -74,7 +74,7 @@ export class UriMap<T> implements Map<Uri, T> {
         })();
     }
 
-    keys(): MapIterator<Uri> {
+    keys(): IterableIterator<Uri> {
         return this._keys.values();
     }
 }

@@ -140,6 +140,8 @@ import {
 } from './workspaceFactory';
 import { PullDiagnosticsDynamicFeature } from './languageService/pullDiagnosticsDynamicFeature';
 
+const global = globalThis;
+
 const UncomputedDiagnosticsVersion = -1;
 
 export function wrapProgressReporter(reporter: WorkDoneProgressReporter): ProgressReporter {
@@ -1350,6 +1352,7 @@ export abstract class LanguageServerBase implements LanguageServerInterface, Dis
     }
 
     protected onAnalysisCompletedHandler(fs: FileSystem, results: AnalysisResults): void {
+        console.debug("analysis diagnostiics", results)
         // Send the computed diagnostics to the client.
         results.diagnostics.forEach((fileDiag) => {
             if (!this.canNavigateToFile(fileDiag.fileUri, fs)) {

@@ -82,13 +82,13 @@ export class StandardConsole implements ConsoleInterface {
 
     log(message: string) {
         if (getLevelNumber(this._maxLevel) >= getLevelNumber(LogLevel.Log)) {
-            console.log(message);
+            console.debug(message);
         }
     }
 
     info(message: string) {
         if (getLevelNumber(this._maxLevel) >= getLevelNumber(LogLevel.Info)) {
-            console.info(message);
+            console.debug(message);
         }
     }
 

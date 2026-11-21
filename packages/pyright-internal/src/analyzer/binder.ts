@@ -1915,7 +1915,10 @@ export class Binder extends ParseTreeWalker {
             }
 
             // Add it to the global scope if it's not already added.
-            this._bindNameToScope(globalScope, name);
+            // oh and doesn't exist, otherwise makes builtins/stubs unbound
+            if (valueWithScope == null || !valueWithScope.symbol.noShadow()) {
+                this._bindNameToScope(globalScope, name);
+            }
 
             if (this._currentScope !== globalScope) {
                 this._currentScope.setBindingType(nameValue, NameBindingType.Global);
@@ -3798,6 +3801,13 @@ export class Binder extends ParseTreeWalker {
             if (!symbol) {
                 symbol = scope.addSymbol(name, SymbolFlags.InitiallyUnbound | SymbolFlags.ClassMember);
 
+                if (scope.type==ScopeType.Module && (
+                    this._fileInfo.moduleName == "__special__"
+                    || !this._fileInfo.isStubFile
+                )) {
+                    symbol.setNoShadow();
+                }
+
                 if (this._currentScope.type === ScopeType.Module || this._currentScope.type === ScopeType.Builtin) {
                     if (isPrivateOrProtectedName(name)) {
                         if (isPrivateName(name)) {
@@ -3836,7 +3846,11 @@ export class Binder extends ParseTreeWalker {
 
         switch (target.nodeType) {
             case ParseNodeType.Name: {
-                this._bindNameToScope(this._currentScope, target, addedSymbols);
+                const symbol = this._currentScope.lookUpSymbolRecursive(target.d.value);
+                if (!symbol || !symbol.symbol.noShadow()
+                    || this._currentScope.type == ScopeType.Class) {
+                    this._bindNameToScope(this._currentScope, target, addedSymbols);
+                }
                 break;
             }
 

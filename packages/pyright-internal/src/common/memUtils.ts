@@ -5,19 +5,19 @@
  *
  * Platform-independent helper functions for memory.
  */
-import * as os from 'os';
+// import * as os from 'os';
 type HeapInfo = ReturnType<typeof import('v8').getHeapStatistics>;
 
 function getHeapStatisticsFunc(): () => HeapInfo {
-    try {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
-        const getHeapStatistics = require('v8').getHeapStatistics;
-        if (getHeapStatistics) {
-            return getHeapStatistics;
-        }
-    } catch {
-        // empty on purpose
-    }
+    // try {
+    //     // eslint-disable-next-line @typescript-eslint/no-var-requires
+    //     const getHeapStatistics = require('v8').getHeapStatistics;
+    //     if (getHeapStatistics) {
+    //         return getHeapStatistics;
+    //     }
+    // } catch {
+    //     // empty on purpose
+    // }
 
     return () => ({
         total_heap_size: 0,
@@ -40,9 +40,10 @@ function getHeapStatisticsFunc(): () => HeapInfo {
 export const getHeapStatistics = getHeapStatisticsFunc();
 
 export function getSystemMemoryInfo() {
-    if (!os.totalmem || !os.freemem) {
-        return { total: 0, free: 0 };
-    }
+    // if (!os.totalmem || !os.freemem) {
+    //     return { total: 0, free: 0 };
+    // }
 
-    return { total: os.totalmem(), free: os.freemem() };
+    // return { total: os.totalmem(), free: os.freemem() };
+    return { total: 0, free: 0 };
 }

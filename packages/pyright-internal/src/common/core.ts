@@ -136,13 +136,7 @@ export function test_setDebugMode(debugMode: boolean | undefined) {
 }
 
 export function isDebugMode() {
-    if (_debugMode === undefined) {
-        // Cache debugging mode since it can't be changed while process is running.
-        const argv = process.execArgv.join();
-        _debugMode = argv.includes('inspect') || argv.includes('debug');
-    }
-
-    return _debugMode;
+    return false;
 }
 
 interface Thenable<T> {
@@ -198,7 +192,7 @@ export function cloneStr(str: string): string {
         return str;
     }
 
-    return Buffer.from(str, 'utf8').toString('utf8');
+    return ""+str;
 }
 
 export namespace Disposable {

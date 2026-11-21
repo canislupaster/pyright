@@ -6,8 +6,11 @@
     "license": "MIT",
     "private": true,
     "files": [
-        "dist"
+        "src"
     ],
+    "exports": {
+        "./*": "./src/*.ts"
+    },
     "scripts": {
         "build": "tsc",
         "clean": "shx rm -rf ./dist ./out",

@@ -8,20 +8,14 @@
 
 import {
     ChangeAnnotation,
-    CreateFile,
-    DeleteFile,
-    RenameFile,
     TextDocumentEdit,
     TextEdit,
-    WorkspaceEdit,
+    WorkspaceEdit
 } from 'vscode-languageserver';
 
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { AnalyzerService } from '../analyzer/service';
-import { FileEditAction, FileEditActions, TextEditAction } from '../common/editAction';
-import { createMapFromItems } from './collectionUtils';
-import { isArray } from './core';
-import { assertNever } from './debug';
+import { FileEditAction, TextEditAction } from '../common/editAction';
 import { EditableProgram, SourceFileInfo } from './extensibility';
 import { ReadOnlyFileSystem } from './fileSystem';
 import { convertRangeToTextRange, convertTextRangeToRange } from './positionUtils';
@@ -42,28 +36,15 @@ export function convertToFileTextEdits(fileUri: Uri, editActions: TextEditAction
 }
 
 export function convertToWorkspaceEdit(fs: ReadOnlyFileSystem, edits: FileEditAction[]): WorkspaceEdit;
-export function convertToWorkspaceEdit(fs: ReadOnlyFileSystem, edits: FileEditActions): WorkspaceEdit;
 export function convertToWorkspaceEdit(
     fs: ReadOnlyFileSystem,
-    edits: FileEditActions,
-    changeAnnotations: {
-        [id: string]: ChangeAnnotation;
-    },
-    defaultAnnotationId: string
-): WorkspaceEdit;
-export function convertToWorkspaceEdit(
-    fs: ReadOnlyFileSystem,
-    edits: FileEditActions | FileEditAction[],
+    edits:  FileEditAction[],
     changeAnnotations?: {
         [id: string]: ChangeAnnotation;
     },
     defaultAnnotationId = 'default'
 ): WorkspaceEdit {
-    if (isArray(edits)) {
-        return _convertToWorkspaceEditWithChanges(fs, edits);
-    }
-
-    return _convertToWorkspaceEditWithDocumentChanges(fs, edits, changeAnnotations, defaultAnnotationId);
+    return _convertToWorkspaceEditWithChanges(fs, edits);
 }
 
 export function appendToWorkspaceEdit(fs: ReadOnlyFileSystem, edits: FileEditAction[], workspaceEdit: WorkspaceEdit) {
@@ -212,87 +193,5 @@ function _convertToWorkspaceEditWithChanges(fs: ReadOnlyFileSystem, edits: FileE
     };
 
     appendToWorkspaceEdit(fs, edits, workspaceEdit);
-    return workspaceEdit;
-}
-
-function _convertToWorkspaceEditWithDocumentChanges(
-    fs: ReadOnlyFileSystem,
-    editActions: FileEditActions,
-    changeAnnotations?: {
-        [id: string]: ChangeAnnotation;
-    },
-    defaultAnnotationId = 'default'
-) {
-    const workspaceEdit: WorkspaceEdit = {
-        documentChanges: [],
-        changeAnnotations: changeAnnotations,
-    };
-
-    // Ordering of documentChanges are important.
-    // Make sure create operation happens before edits.
-    for (const operation of editActions.fileOperations) {
-        switch (operation.kind) {
-            case 'create':
-                workspaceEdit.documentChanges!.push(
-                    CreateFile.create(
-                        convertUriToLspUriString(fs, operation.fileUri),
-                        /* options */ undefined,
-                        changeAnnotations !== undefined ? defaultAnnotationId : undefined
-                    )
-                );
-                break;
-            case 'rename':
-            case 'delete':
-                break;
-            default:
-                assertNever(operation);
-        }
-    }
-
-    // Text edit's file path must refer to original file paths unless it is a new file just created.
-    const mapPerFile = createMapFromItems(editActions.edits, (e) => convertUriToLspUriString(fs, e.fileUri));
-    for (const [uri, value] of mapPerFile) {
-        workspaceEdit.documentChanges!.push(
-            TextDocumentEdit.create(
-                { uri: uri, version: null },
-                Array.from(
-                    value.map((v) => ({
-                        range: v.range,
-                        newText: v.replacementText,
-                        annotationId: changeAnnotations !== undefined ? defaultAnnotationId : undefined,
-                    }))
-                )
-            )
-        );
-    }
-
-    for (const operation of editActions.fileOperations) {
-        switch (operation.kind) {
-            case 'create':
-                break;
-            case 'rename':
-                workspaceEdit.documentChanges!.push(
-                    RenameFile.create(
-                        convertUriToLspUriString(fs, operation.oldFileUri),
-                        convertUriToLspUriString(fs, operation.newFileUri),
-                        /* options */ undefined,
-                        changeAnnotations !== undefined ? defaultAnnotationId : undefined
-                    )
-                );
-                break;
-            case 'delete':
-                workspaceEdit.documentChanges!.push(
-                    DeleteFile.create(
-                        convertUriToLspUriString(fs, operation.fileUri),
-                        /* options */ undefined,
-                        changeAnnotations !== undefined ? defaultAnnotationId : undefined
-                    )
-                );
-                break;
-            default:
-                assertNever(operation);
-        }
-    }
-
     return workspaceEdit;
 }
